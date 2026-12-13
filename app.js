@@ -1,4 +1,6 @@
 const DEFAULT_MODEL = 'gemini-flash-latest';
+const BACKUP_MODEL = 'gemini-flash-lite-latest';
+const RETRY_DELAY = 2000;
 const SYSTEM_PROMPT = 'Jesteś Jarwis, osobisty asystent na telefonie. Odpowiadasz po polsku, krótko i konkretnie, zwykłym tekstem bez formatowania Markdown. Jeśli czegoś nie wiesz, powiedz to.';
 const HISTORY_LIMIT = 20;
 
@@ -77,13 +79,24 @@ function openSettings() {
 function errorText(status, detail) {
   if (status === 400 || status === 401 || status === 403) return `Sprawdź klucz API w ustawieniach. (${detail})`;
   if (status === 404) return 'Nie ma takiego modelu. Sprawdź nazwę w ustawieniach.';
+  if (status === 503) return 'Serwery Google są przeciążone. Spróbuj za kilka minut.';
   if (status === 429) return 'Wyczerpany darmowy limit. Spróbuj za chwilę albo jutro.';
   return `Błąd serwera ${status}: ${detail}`;
 }
 
+// przeciążenie (500, 503) zwykle mija: ponawiamy, a potem próbujemy lżejszego modelu
+async function fetchWithRetry(model, options) {
+  let response;
+  for (const [index, name] of [model, model, BACKUP_MODEL].entries()) {
+    if (index) await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
+    response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(name)}:generateContent`, options);
+    if (response.status !== 500 && response.status !== 503) break;
+  }
+  return response;
+}
+
 async function askGemini(key, model) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const response = await fetch(url, {
+  const response = await fetchWithRetry(model, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
