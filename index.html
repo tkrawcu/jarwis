@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0b1220">
+  <title>Jarwis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Jarwis</h1>
+    <button type="button" id="open-settings">Ustawienia</button>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <form id="form">
+    <textarea id="input" rows="1" placeholder="Napisz do Jarwisa…" aria-label="Wiadomość"></textarea>
+    <button type="submit" id="send">Wyślij</button>
+  </form>
+
+  <dialog id="settings">
+    <form id="settings-form">
+      <h2>Ustawienia</h2>
+      <label>Klucz API Gemini
+        <input type="password" id="key" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <p>Klucz utworzysz na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Zostaje zapisany tylko w tej przeglądarce.</p>
+      <label>Model
+        <input type="text" id="model" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="actions">
+        <button type="button" id="cancel">Anuluj</button>
+        <button type="submit">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
