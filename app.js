@@ -51,7 +51,12 @@ function toggleMic() {
   };
   recognition.onerror = (event) => {
     heard = false;
-    if (event.error !== 'aborted') addMessage('error', MIC_ERRORS[event.error] || `Błąd mikrofonu: ${event.error}`);
+    if (event.error === 'aborted') return;
+    // Brave blokuje usługę rozpoznawania mowy i zgłasza to jako błąd sieci
+    const message = navigator.brave && event.error === 'network'
+      ? 'Brave blokuje mikrofon w aplikacji. Użyj Chrome albo mikrofonu na klawiaturze telefonu.'
+      : MIC_ERRORS[event.error] || `Błąd mikrofonu: ${event.error}`;
+    addMessage('error', message);
   };
   recognition.onend = () => {
     recognition = null;
