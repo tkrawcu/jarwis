@@ -16,6 +16,7 @@
   <main id="chat" aria-live="polite"></main>
 
   <form id="form">
+    <button type="button" id="mic" aria-label="Mów" aria-pressed="false">🎤</button>
     <textarea id="input" rows="1" placeholder="Napisz do Jarwisa…" aria-label="Wiadomość"></textarea>
     <button type="submit" id="send">Wyślij</button>
   </form>
@@ -30,6 +31,7 @@
       <label>Model
         <input type="text" id="model" autocomplete="off" autocapitalize="off" spellcheck="false">
       </label>
+      <label class="check"><input type="checkbox" id="speak"> Czytaj odpowiedzi na głos</label>
       <div class="actions">
         <button type="button" id="cancel">Anuluj</button>
         <button type="submit">Zapisz</button>

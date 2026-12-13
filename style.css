@@ -36,6 +36,9 @@ button {
 
 button[type="submit"] { background: #5cc8ff; color: #06101c; font-weight: 600; }
 button:disabled { opacity: .5; }
+#mic[aria-pressed="true"] { background: #d64555; }
+#mic { flex: none; }
+.check input { width: auto; }
 
 #chat {
   flex: 1;

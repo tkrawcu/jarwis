@@ -14,9 +14,58 @@ function addMessage(kind, text) {
   return el;
 }
 
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+
+const speakEnabled = () => localStorage.getItem('jarwis.speak') !== 'off';
+
+function speak(text) {
+  if (!window.speechSynthesis || !speakEnabled()) return;
+  speechSynthesis.cancel();
+  // Chrome na Androidzie potrafi uciąć długą wypowiedź, więc czytamy po zdaniu
+  for (const sentence of text.match(/[^.!?\n]+[.!?]*/g) || []) {
+    const utterance = new SpeechSynthesisUtterance(sentence.trim());
+    utterance.lang = 'pl-PL';
+    speechSynthesis.speak(utterance);
+  }
+}
+
+const MIC_ERRORS = {
+  'not-allowed': 'Brak zgody na mikrofon. Włącz ją w ustawieniach strony w przeglądarce.',
+  'no-speech': 'Nic nie usłyszałem. Naciśnij mikrofon i spróbuj jeszcze raz.',
+  'network': 'Rozpoznawanie mowy wymaga internetu.',
+};
+
+function toggleMic() {
+  if (recognition) return recognition.stop();
+  if (!Recognition) return addMessage('error', 'Ta przeglądarka nie obsługuje mikrofonu. Użyj Chrome.');
+  window.speechSynthesis?.cancel();
+
+  recognition = new Recognition();
+  recognition.lang = 'pl-PL';
+  recognition.interimResults = true;
+  let heard = false;
+  recognition.onresult = (event) => {
+    heard = true;
+    $('input').value = [...event.results].map((result) => result[0].transcript).join('');
+  };
+  recognition.onerror = (event) => {
+    heard = false;
+    if (event.error !== 'aborted') addMessage('error', MIC_ERRORS[event.error] || `Błąd mikrofonu: ${event.error}`);
+  };
+  recognition.onend = () => {
+    recognition = null;
+    $('mic').setAttribute('aria-pressed', 'false');
+    if (heard) $('form').requestSubmit();
+  };
+  recognition.start();
+  $('mic').setAttribute('aria-pressed', 'true');
+}
+
 function openSettings() {
   $('key').value = localStorage.getItem('jarwis.key') || '';
   $('model').value = localStorage.getItem('jarwis.model') || DEFAULT_MODEL;
+  $('speak').checked = speakEnabled();
   $('settings').showModal();
 }
 
@@ -57,6 +106,7 @@ async function send(event) {
   const key = localStorage.getItem('jarwis.key');
   if (!key) return openSettings();
 
+  window.speechSynthesis?.cancel();
   addMessage('user', text);
   history.push({ role: 'user', parts: [{ text }] });
   $('input').value = '';
@@ -66,6 +116,7 @@ async function send(event) {
   try {
     const answer = await askGemini(key, localStorage.getItem('jarwis.model') || DEFAULT_MODEL);
     reply.textContent = answer;
+    speak(answer);
     history.push({ role: 'model', parts: [{ text: answer }] });
   } catch (error) {
     reply.className = 'msg error';
@@ -84,12 +135,15 @@ $('input').addEventListener('keydown', (event) => {
   // Enter wysyła na komputerze; na telefonie robi nową linię
   if (event.key === 'Enter' && !event.shiftKey && matchMedia('(pointer: fine)').matches) send(event);
 });
+$('mic').addEventListener('click', toggleMic);
 $('open-settings').addEventListener('click', openSettings);
 $('cancel').addEventListener('click', () => $('settings').close());
 $('settings-form').addEventListener('submit', (event) => {
   event.preventDefault();
   localStorage.setItem('jarwis.key', $('key').value.trim());
   localStorage.setItem('jarwis.model', $('model').value.trim() || DEFAULT_MODEL);
+  localStorage.setItem('jarwis.speak', $('speak').checked ? 'on' : 'off');
+  if (!$('speak').checked) window.speechSynthesis?.cancel();
   $('settings').close();
 });
 
