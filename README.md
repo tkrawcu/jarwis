@@ -12,6 +12,6 @@ W darmowym pakiecie Google może używać treści rozmów do ulepszania produkt�
 ## Etapy
 - [x] 1. Czat tekstowy
 - [x] 2. Głos po polsku
-- [ ] 3. Publikacja i ikona na telefonie
+- [x] 3. Publikacja i ikona na telefonie: https://tkrawcu.github.io/jarwis/
 - [ ] 4. Pamięć
 - [ ] 5. Funkcje
