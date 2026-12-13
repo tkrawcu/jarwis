@@ -95,12 +95,18 @@ async function fetchWithRetry(model, options) {
   return response;
 }
 
+// model sam nie zna daty, więc dostaje ją z telefonu przy każdym pytaniu
+function systemPrompt() {
+  const now = new Date().toLocaleString('pl-PL', { dateStyle: 'full', timeStyle: 'short' });
+  return `${SYSTEM_PROMPT} Teraz jest: ${now} (czas z telefonu użytkownika).`;
+}
+
 async function askGemini(key, model) {
   const response = await fetchWithRetry(model, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
       contents: history.slice(-HISTORY_LIMIT - 1),
     }),
   });
