@@ -373,6 +373,9 @@ TOOLS = [
     _tool('list_events', 'Pokazuje wydarzenia z kalendarza Google właściciela.',
           {'day_offset': {'type': 'integer', 'description': '0 = dziś, 1 = jutro'},
            'days': {'type': 'integer', 'description': 'ile dni (tydzień = 7)'}}, []),
+    _tool('speak_aloud', 'Wołaj, gdy właściciel w TEKSTOWEJ wiadomości prosi o odczytanie na głos / powiedzenie głosem '
+          '(odpowiedzi lub poprzedniej odpowiedzi). Odpowiedź zostanie wysłana też jako głosówka; w niej podaj sam tekst do przeczytania.',
+          {}, []),
     _tool('propose_send_mail', 'Przygotowuje mail do wysłania. NIC nie wysyła: właściciel dostaje podgląd z przyciskami '
           'Wyślij/Anuluj. Wołaj tylko, gdy właściciel sam wyraźnie poprosił o napisanie/wysłanie maila.',
           {'account': {'type': 'string', 'description': 'z której skrzynki: gmail, info albo tk'},

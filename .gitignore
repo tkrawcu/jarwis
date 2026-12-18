@@ -3,3 +3,4 @@ venv/
 __pycache__/
 google-sa*.json
 *.json.key
+state.json
