@@ -2,3 +2,5 @@ pyTelegramBotAPI
 openai
 requests
 lameenc
+google-auth
+tzdata
