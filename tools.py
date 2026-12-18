@@ -233,7 +233,8 @@ def get_weather(city='', days=3):
     return out
 
 
-UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'}
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+      'Accept-Language': 'pl-PL,pl;q=0.9'}
 
 
 def _clean(html):
@@ -269,7 +270,7 @@ def _bing(query):
     import requests
     from urllib.parse import parse_qs, urlparse
     r = requests.get('https://www.bing.com/search', headers=UA, timeout=20,
-                     params=dict(q=query, setlang='pl', cc='PL'))
+                     params=dict(q=query))
     r.raise_for_status()
     out = []
     for block in r.text.split('<li class="b_algo')[1:]:
