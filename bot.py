@@ -33,7 +33,7 @@ if not TELEGRAM_TOKEN or not GEMINI_API_KEY:
 SYSTEM_PROMPT = ('Jesteś Jarwis, osobisty asystent. Odpowiadasz po polsku, krótko i konkretnie, '
                  'zwykłym tekstem bez formatowania Markdown. Jeśli czegoś nie wiesz, powiedz to.')
 HISTORY_LIMIT = 20
-CHAT_MODELS = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-3.1-flash-lite']
+CHAT_MODELS = ['gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest']
 MAX_TOOL_ROUNDS = 5
 PENDING_TTL = 15 * 60
 
@@ -53,7 +53,7 @@ pending = {}  # token -> oczekująca akcja (wysyłka maila / dodanie wydarzenia)
 
 GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent'
 TTS_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts']
-VOICE_MODELS = ['gemini-3-flash-preview', 'gemini-3.1-flash-lite', 'gemini-flash-latest']
+VOICE_MODELS = ['gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest']
 TTS_MAX_CHARS = 1500  # dłuższe odpowiedzi idą tylko tekstem
 
 
